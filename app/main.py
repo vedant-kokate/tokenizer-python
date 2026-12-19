@@ -2,6 +2,26 @@ import json
 import sys
 
 
+def find_top_pair(ids):
+    pair_counts = {}
+    for pair in zip(ids, ids[1:]):
+        pair_counts[pair] = pair_counts.get(pair, 0) + 1
+    return max(pair_counts, key=pair_counts.get)
+
+
+def merge_pair(ids, pair, new_id):
+    merged_ids = []
+    index = 0
+    while index < len(ids):
+        if index + 1 < len(ids) and (ids[index], ids[index + 1]) == pair:
+            merged_ids.append(new_id)
+            index += 2
+        else:
+            merged_ids.append(ids[index])
+            index += 1
+    return merged_ids
+
+
 def main():
     # You can use print statements as follows for debugging, they'll be visible when running tests.
     print("Logs from your program will appear here!", file=sys.stderr)
@@ -16,25 +36,22 @@ def main():
     elif command == "top-pair":
         with open(sys.argv[2]) as f:
             ids = json.load(f)
-        pair_counts = {}
-        for pair in zip(ids, ids[1:]):
-            pair_counts[pair] = pair_counts.get(pair, 0) + 1
-        top_pair = max(pair_counts, key=pair_counts.get)
-        print(json.dumps(top_pair))
+        print(json.dumps(find_top_pair(ids)))
     elif command == "merge":
         with open(sys.argv[2]) as f:
             ids = json.load(f)
         pair = tuple(map(int, sys.argv[4].split(",")))
-        merged_ids = []
-        index = 0
-        while index < len(ids):
-            if index + 1 < len(ids) and (ids[index], ids[index + 1]) == pair:
-                merged_ids.append(256)
-                index += 2
-            else:
-                merged_ids.append(ids[index])
-                index += 1
-        print(json.dumps(merged_ids))
+        print(json.dumps(merge_pair(ids, pair, 256)))
+    elif command == "train":
+        with open(sys.argv[2], "rb") as f:
+            ids = list(f.read())
+        num_merges = int(sys.argv[4])
+        merges = []
+        for index in range(num_merges):
+            pair = find_top_pair(ids)
+            merges.append(pair)
+            ids = merge_pair(ids, pair, 256 + index)
+        print(json.dumps(merges))
     else:
         raise RuntimeError(f"Unknown command {command}")
 
