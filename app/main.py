@@ -13,6 +13,14 @@ def main():
         with open(sys.argv[2], "rb") as f:
             data = f.read()
         print(json.dumps(list(data)))
+    elif command == "top-pair":
+        with open(sys.argv[2]) as f:
+            ids = json.load(f)
+        pair_counts = {}
+        for pair in zip(ids, ids[1:]):
+            pair_counts[pair] = pair_counts.get(pair, 0) + 1
+        top_pair = max(pair_counts, key=pair_counts.get)
+        print(json.dumps(top_pair))
     else:
         raise RuntimeError(f"Unknown command {command}")
 
