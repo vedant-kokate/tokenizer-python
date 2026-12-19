@@ -1,6 +1,13 @@
 import json
 import sys
 
+import regex
+
+
+GPT2_PATTERN = regex.compile(
+    r"'(?:[sdmt]|ll|ve|re)| ?\p{L}++| ?\p{N}++| ?[^\s\p{L}\p{N}]++|\s++$|\s+(?!\S)|\s"
+)
+
 
 def find_top_pair(ids):
     pair_counts = {}
@@ -34,6 +41,14 @@ def encode_ids(ids, merges):
                 break
         else:
             return ids
+
+
+def encode_gpt2(text, merges):
+    ids = []
+    for chunk in GPT2_PATTERN.findall(text):
+        chunk_ids = list(chunk.encode("utf-8"))
+        ids.extend(encode_ids(chunk_ids, merges))
+    return ids
 
 
 def decode_ids(ids, merges):
@@ -76,10 +91,16 @@ def main():
         print(json.dumps(merges))
     elif command == "encode":
         with open(sys.argv[2], "rb") as f:
-            ids = list(f.read())
+            text = f.read()
         with open(sys.argv[4]) as f:
             merges = json.load(f)
-        print(json.dumps(encode_ids(ids, merges)))
+        options = sys.argv[5:]
+        if not options:
+            print(json.dumps(encode_ids(list(text), merges)))
+        elif options == ["--pretokenize", "gpt2"]:
+            print(json.dumps(encode_gpt2(text.decode("utf-8"), merges)))
+        else:
+            raise RuntimeError(f"Unknown encode options {options}")
     elif command == "decode":
         with open(sys.argv[2]) as f:
             ids = json.load(f)
