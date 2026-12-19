@@ -21,6 +21,20 @@ def main():
             pair_counts[pair] = pair_counts.get(pair, 0) + 1
         top_pair = max(pair_counts, key=pair_counts.get)
         print(json.dumps(top_pair))
+    elif command == "merge":
+        with open(sys.argv[2]) as f:
+            ids = json.load(f)
+        pair = tuple(map(int, sys.argv[4].split(",")))
+        merged_ids = []
+        index = 0
+        while index < len(ids):
+            if index + 1 < len(ids) and (ids[index], ids[index + 1]) == pair:
+                merged_ids.append(256)
+                index += 2
+            else:
+                merged_ids.append(ids[index])
+                index += 1
+        print(json.dumps(merged_ids))
     else:
         raise RuntimeError(f"Unknown command {command}")
 
