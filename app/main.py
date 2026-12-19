@@ -36,6 +36,14 @@ def encode_ids(ids, merges):
             return ids
 
 
+def decode_ids(ids, merges):
+    vocabulary = [bytes([byte]) for byte in range(256)]
+    for left, right in merges:
+        vocabulary.append(vocabulary[left] + vocabulary[right])
+    data = b"".join(vocabulary[token_id] for token_id in ids)
+    return data.decode("utf-8", errors="replace")
+
+
 def main():
     # You can use print statements as follows for debugging, they'll be visible when running tests.
     print("Logs from your program will appear here!", file=sys.stderr)
@@ -72,6 +80,12 @@ def main():
         with open(sys.argv[4]) as f:
             merges = json.load(f)
         print(json.dumps(encode_ids(ids, merges)))
+    elif command == "decode":
+        with open(sys.argv[2]) as f:
+            ids = json.load(f)
+        with open(sys.argv[4]) as f:
+            merges = json.load(f)
+        print(json.dumps(decode_ids(ids, merges)))
     else:
         raise RuntimeError(f"Unknown command {command}")
 
