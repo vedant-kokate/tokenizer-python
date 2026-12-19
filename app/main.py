@@ -22,6 +22,20 @@ def merge_pair(ids, pair, new_id):
     return merged_ids
 
 
+def encode_ids(ids, merges):
+    while True:
+        for rank, merge in enumerate(merges):
+            pair = tuple(merge)
+            if any(
+                (ids[index], ids[index + 1]) == pair
+                for index in range(len(ids) - 1)
+            ):
+                ids = merge_pair(ids, pair, 256 + rank)
+                break
+        else:
+            return ids
+
+
 def main():
     # You can use print statements as follows for debugging, they'll be visible when running tests.
     print("Logs from your program will appear here!", file=sys.stderr)
@@ -52,6 +66,12 @@ def main():
             merges.append(pair)
             ids = merge_pair(ids, pair, 256 + index)
         print(json.dumps(merges))
+    elif command == "encode":
+        with open(sys.argv[2], "rb") as f:
+            ids = list(f.read())
+        with open(sys.argv[4]) as f:
+            merges = json.load(f)
+        print(json.dumps(encode_ids(ids, merges)))
     else:
         raise RuntimeError(f"Unknown command {command}")
 
